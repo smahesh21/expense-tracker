@@ -7,6 +7,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { ExpensesPage } from './pages/ExpensesPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ToastHost } from './components/ToastHost';
+import { getStoredLanguage, translate, type Language } from './i18n';
 import { useExpenseStore } from './store/expenseStore';
 import { buildTheme } from './theme';
 
@@ -14,9 +15,11 @@ export const App = () => {
   const [mode, setMode] = useState<'light' | 'dark'>(
     (localStorage.getItem('expense-theme') as 'light' | 'dark' | null) ?? 'light'
   );
+  const [language, setLanguage] = useState<Language>(getStoredLanguage);
   const [activeSection, setActiveSection] = useState('dashboard');
   const [mobileOpen, setMobileOpen] = useState(false);
   const theme = useMemo(() => buildTheme(mode), [mode]);
+  const t = useMemo(() => translate.bind(null, language), [language]);
 
   const expenses = useExpenseStore((state) => state.expenses);
   const categories = useExpenseStore((state) => state.categories);
@@ -38,13 +41,18 @@ export const App = () => {
     });
   };
 
+  const changeLanguage = (nextLanguage: Language) => {
+    localStorage.setItem('expense-language', nextLanguage);
+    setLanguage(nextLanguage);
+  };
+
   const content = () => {
     if (activeSection === 'expenses') {
-      return <ExpensesPage expenses={expenses} categories={categories} onAdd={addExpense} onUpdate={updateExpense} onDelete={deleteExpense} />;
+      return <ExpensesPage expenses={expenses} categories={categories} onAdd={addExpense} onUpdate={updateExpense} onDelete={deleteExpense} language={language} t={t} />;
     }
-    if (activeSection === 'categories') return <SettingsPage section="categories" />;
-    if (activeSection === 'backup') return <SettingsPage section="backup" />;
-    return <DashboardPage expenses={expenses} categories={categories} />;
+    if (activeSection === 'categories') return <SettingsPage section="categories" language={language} onLanguageChange={changeLanguage} t={t} />;
+    if (activeSection === 'backup') return <SettingsPage section="backup" language={language} onLanguageChange={changeLanguage} t={t} />;
+    return <DashboardPage expenses={expenses} categories={categories} language={language} t={t} />;
   };
 
   return (
@@ -59,10 +67,11 @@ export const App = () => {
           onToggleMobile={() => setMobileOpen((open) => !open)}
           mode={mode}
           onToggleTheme={toggleTheme}
+          t={t}
         >
           {content()}
         </AppLayout>
-        <ToastHost />
+        <ToastHost t={t} />
       </LocalizationProvider>
     </ThemeProvider>
   );

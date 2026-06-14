@@ -21,6 +21,7 @@ import {
 } from '@mui/material';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import { translateDefaultCategory, type Language, type TFunction } from '../i18n';
 import type { Category, Expense } from '../types/expense';
 import { formatCurrency, formatDate } from '../utils/format';
 import { getCategoryColor, getCategoryName } from '../utils/analytics';
@@ -29,11 +30,13 @@ import { EmptyState } from './EmptyState';
 type Props = {
   expenses: Expense[];
   categories: Category[];
+  language: Language;
+  t: TFunction;
   onEdit: (expense: Expense) => void;
   onDelete: (expense: Expense) => void;
 };
 
-export const ExpenseTable = ({ expenses, categories, onEdit, onDelete }: Props) => {
+export const ExpenseTable = ({ expenses, categories, language, t, onEdit, onDelete }: Props) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [page, setPage] = useState(0);
@@ -45,7 +48,7 @@ export const ExpenseTable = ({ expenses, categories, onEdit, onDelete }: Props) 
   );
 
   if (!expenses.length) {
-    return <EmptyState title="No expenses found" message="Try changing filters or add a new expense to get started." />;
+    return <EmptyState title={t('noExpensesFound')} message={t('noExpensesFoundMessage')} />;
   }
 
   if (isMobile) {
@@ -60,17 +63,17 @@ export const ExpenseTable = ({ expenses, categories, onEdit, onDelete }: Props) 
                     {expense.itemName}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    {formatDate(expense.date)}
+                    {formatDate(expense.date, language)}
                   </Typography>
                 </Box>
                 <Typography variant="subtitle1" fontWeight={900} color="primary">
-                  {formatCurrency(expense.cost)}
+                  {formatCurrency(expense.cost, language)}
                 </Typography>
               </Stack>
               <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mt: 1.5 }}>
                 <Chip
                   size="small"
-                  label={getCategoryName(expense.categoryId, categories)}
+                  label={translateDefaultCategory(expense.categoryId, getCategoryName(expense.categoryId, categories, t('uncategorized')), language)}
                   sx={{
                     bgcolor: getCategoryColor(expense.categoryId, categories),
                     color: '#fff',
@@ -78,13 +81,13 @@ export const ExpenseTable = ({ expenses, categories, onEdit, onDelete }: Props) 
                   }}
                 />
                 <Box>
-                  <Tooltip title="Edit">
-                    <IconButton aria-label={`Edit ${expense.itemName}`} onClick={() => onEdit(expense)}>
+                  <Tooltip title={t('edit')}>
+                    <IconButton aria-label={`${t('edit')} ${expense.itemName}`} onClick={() => onEdit(expense)}>
                       <EditOutlinedIcon />
                     </IconButton>
                   </Tooltip>
-                  <Tooltip title="Delete">
-                    <IconButton aria-label={`Delete ${expense.itemName}`} color="error" onClick={() => onDelete(expense)}>
+                  <Tooltip title={t('delete')}>
+                    <IconButton aria-label={`${t('delete')} ${expense.itemName}`} color="error" onClick={() => onDelete(expense)}>
                       <DeleteOutlineIcon />
                     </IconButton>
                   </Tooltip>
@@ -117,28 +120,28 @@ export const ExpenseTable = ({ expenses, categories, onEdit, onDelete }: Props) 
   return (
     <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
       <TableContainer sx={{ maxHeight: 590 }}>
-        <Table stickyHeader aria-label="Expense list">
+        <Table stickyHeader aria-label={t('expenses')}>
           <TableHead>
             <TableRow>
-              <TableCell>Date</TableCell>
-              <TableCell>Item Name</TableCell>
-              <TableCell>Category</TableCell>
-              <TableCell align="right">Cost</TableCell>
-              <TableCell>Notes</TableCell>
-              <TableCell align="right">Actions</TableCell>
+              <TableCell>{t('date')}</TableCell>
+              <TableCell>{t('itemName')}</TableCell>
+              <TableCell>{t('category')}</TableCell>
+              <TableCell align="right">{t('cost')}</TableCell>
+              <TableCell>{t('notes')}</TableCell>
+              <TableCell align="right">{t('actions')}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {visibleRows.map((expense) => (
               <TableRow hover key={expense.id}>
-                <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatDate(expense.date)}</TableCell>
+                <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatDate(expense.date, language)}</TableCell>
                 <TableCell>
                   <Typography fontWeight={700}>{expense.itemName}</Typography>
                 </TableCell>
                 <TableCell>
                   <Chip
                     size="small"
-                    label={getCategoryName(expense.categoryId, categories)}
+                    label={translateDefaultCategory(expense.categoryId, getCategoryName(expense.categoryId, categories, t('uncategorized')), language)}
                     sx={{
                       bgcolor: getCategoryColor(expense.categoryId, categories),
                       color: '#fff',
@@ -147,21 +150,21 @@ export const ExpenseTable = ({ expenses, categories, onEdit, onDelete }: Props) 
                   />
                 </TableCell>
                 <TableCell align="right">
-                  <Typography fontWeight={800}>{formatCurrency(expense.cost)}</Typography>
+                  <Typography fontWeight={800}>{formatCurrency(expense.cost, language)}</Typography>
                 </TableCell>
                 <TableCell sx={{ maxWidth: 280 }}>
                   <Typography variant="body2" noWrap color="text.secondary">
-                    {expense.notes || 'No notes'}
+                    {expense.notes || t('noNotes')}
                   </Typography>
                 </TableCell>
                 <TableCell align="right">
-                  <Tooltip title="Edit">
-                    <IconButton aria-label={`Edit ${expense.itemName}`} onClick={() => onEdit(expense)}>
+                  <Tooltip title={t('edit')}>
+                    <IconButton aria-label={`${t('edit')} ${expense.itemName}`} onClick={() => onEdit(expense)}>
                       <EditOutlinedIcon />
                     </IconButton>
                   </Tooltip>
-                  <Tooltip title="Delete">
-                    <IconButton aria-label={`Delete ${expense.itemName}`} color="error" onClick={() => onDelete(expense)}>
+                  <Tooltip title={t('delete')}>
+                    <IconButton aria-label={`${t('delete')} ${expense.itemName}`} color="error" onClick={() => onDelete(expense)}>
                       <DeleteOutlineIcon />
                     </IconButton>
                   </Tooltip>

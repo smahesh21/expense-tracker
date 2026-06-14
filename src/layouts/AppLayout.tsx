@@ -7,6 +7,7 @@ import MenuIcon from '@mui/icons-material/Menu';
 import SettingsBackupRestoreIcon from '@mui/icons-material/SettingsBackupRestore';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LightModeIcon from '@mui/icons-material/LightMode';
+import type { TFunction } from '../i18n';
 
 type Props = {
   children: ReactNode;
@@ -16,17 +17,18 @@ type Props = {
   onToggleMobile: () => void;
   mode: 'light' | 'dark';
   onToggleTheme: () => void;
+  t: TFunction;
 };
 
 const drawerWidth = 264;
 const sections = [
-  { id: 'dashboard', label: 'Dashboard', icon: <AssessmentIcon /> },
-  { id: 'expenses', label: 'Expenses', icon: <AddCardIcon /> },
-  { id: 'categories', label: 'Categories', icon: <CategoryIcon /> },
-  { id: 'backup', label: 'Backup', icon: <SettingsBackupRestoreIcon /> }
-];
+  { id: 'dashboard', labelKey: 'dashboard', icon: <AssessmentIcon /> },
+  { id: 'expenses', labelKey: 'expenses', icon: <AddCardIcon /> },
+  { id: 'categories', labelKey: 'categories', icon: <CategoryIcon /> },
+  { id: 'backup', labelKey: 'backup', icon: <SettingsBackupRestoreIcon /> }
+] as const;
 
-export const AppLayout = ({ children, activeSection, onSectionChange, mobileOpen, onToggleMobile, mode, onToggleTheme }: Props) => {
+export const AppLayout = ({ children, activeSection, onSectionChange, mobileOpen, onToggleMobile, mode, onToggleTheme, t }: Props) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('lg'));
 
@@ -34,9 +36,9 @@ export const AppLayout = ({ children, activeSection, onSectionChange, mobileOpen
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <Toolbar sx={{ minHeight: 76 }}>
         <Stack>
-          <Typography variant="h6">Expense Tracker</Typography>
+          <Typography variant="h6">{t('appName')}</Typography>
           <Typography variant="caption" color="text.secondary">
-            Construction ready, generic by design
+            {t('appTagline')}
           </Typography>
         </Stack>
       </Toolbar>
@@ -53,7 +55,7 @@ export const AppLayout = ({ children, activeSection, onSectionChange, mobileOpen
             sx={{ borderRadius: 2, mb: 0.5 }}
           >
             <ListItemIcon>{section.icon}</ListItemIcon>
-            <ListItemText primary={section.label} />
+            <ListItemText primary={t(section.labelKey)} />
           </ListItemButton>
         ))}
       </List>
@@ -61,7 +63,7 @@ export const AppLayout = ({ children, activeSection, onSectionChange, mobileOpen
       <Box sx={{ p: 2 }}>
         <ListItemButton onClick={onToggleTheme} sx={{ borderRadius: 2 }}>
           <ListItemIcon>{mode === 'dark' ? <LightModeIcon /> : <DarkModeIcon />}</ListItemIcon>
-          <ListItemText primary={mode === 'dark' ? 'Light mode' : 'Dark mode'} />
+          <ListItemText primary={mode === 'dark' ? t('lightMode') : t('darkMode')} />
         </ListItemButton>
       </Box>
     </Box>
@@ -84,11 +86,11 @@ export const AppLayout = ({ children, activeSection, onSectionChange, mobileOpen
       </Drawer>
       <Box component="main" sx={{ flexGrow: 1, minWidth: 0 }}>
         <Toolbar sx={{ display: { lg: 'none' }, justifyContent: 'space-between' }}>
-          <IconButton aria-label="Open navigation" onClick={onToggleMobile}>
+          <IconButton aria-label={t('openNavigation')} onClick={onToggleMobile}>
             <MenuIcon />
           </IconButton>
-          <Typography variant="h6">Expense Tracker</Typography>
-          <IconButton aria-label="Toggle theme" onClick={onToggleTheme}>
+          <Typography variant="h6">{t('appName')}</Typography>
+          <IconButton aria-label={t('toggleTheme')} onClick={onToggleTheme}>
             {mode === 'dark' ? <LightModeIcon /> : <DarkModeIcon />}
           </IconButton>
         </Toolbar>

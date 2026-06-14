@@ -1,11 +1,12 @@
 import { create } from 'zustand';
 import { defaultCategories } from '../data';
+import type { TranslationKey } from '../i18n';
 import { loadState, saveState, type PersistedState } from '../services/storage';
 import type { Category, Expense, ExpenseFormValues } from '../types/expense';
 
 type ToastState = {
   open: boolean;
-  message: string;
+  messageKey: TranslationKey;
   severity: 'success' | 'info' | 'warning' | 'error';
 };
 
@@ -34,7 +35,7 @@ export const useExpenseStore = create<ExpenseStore>((set, get) => ({
   expenses: [],
   categories: defaultCategories,
   loading: true,
-  toast: { open: false, message: '', severity: 'info' },
+  toast: { open: false, messageKey: 'expenseAdded', severity: 'info' },
 
   initialize: async () => {
     const state = await loadState();
@@ -51,7 +52,7 @@ export const useExpenseStore = create<ExpenseStore>((set, get) => ({
       updatedAt: now
     };
     const expenses = [nextExpense, ...get().expenses];
-    set({ expenses, toast: { open: true, message: 'Expense added', severity: 'success' } });
+    set({ expenses, toast: { open: true, messageKey: 'expenseAdded', severity: 'success' } });
     persist(expenses, get().categories);
   },
 
@@ -61,25 +62,25 @@ export const useExpenseStore = create<ExpenseStore>((set, get) => ({
         ? { ...item, ...expense, cost: Number(expense.cost), updatedAt: new Date().toISOString() }
         : item
     );
-    set({ expenses, toast: { open: true, message: 'Expense updated', severity: 'success' } });
+    set({ expenses, toast: { open: true, messageKey: 'expenseUpdated', severity: 'success' } });
     persist(expenses, get().categories);
   },
 
   deleteExpense: (id) => {
     const expenses = get().expenses.filter((expense) => expense.id !== id);
-    set({ expenses, toast: { open: true, message: 'Expense deleted', severity: 'warning' } });
+    set({ expenses, toast: { open: true, messageKey: 'expenseDeleted', severity: 'warning' } });
     persist(expenses, get().categories);
   },
 
   addCategory: (category) => {
     const categories = [...get().categories, { ...category, id: createId() }];
-    set({ categories, toast: { open: true, message: 'Category created', severity: 'success' } });
+    set({ categories, toast: { open: true, messageKey: 'categoryCreated', severity: 'success' } });
     persist(get().expenses, categories);
   },
 
   deleteCategory: (id) => {
     const categories = get().categories.filter((category) => category.id !== id);
-    set({ categories, toast: { open: true, message: 'Category deleted', severity: 'warning' } });
+    set({ categories, toast: { open: true, messageKey: 'categoryDeleted', severity: 'warning' } });
     persist(get().expenses, categories);
   },
 
@@ -87,7 +88,7 @@ export const useExpenseStore = create<ExpenseStore>((set, get) => ({
     set({
       expenses: state.expenses,
       categories: state.categories,
-      toast: { open: true, message: 'Backup imported', severity: 'success' }
+      toast: { open: true, messageKey: 'backupImported', severity: 'success' }
     });
     persist(state.expenses, state.categories);
   },

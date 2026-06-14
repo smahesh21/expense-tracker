@@ -1,14 +1,36 @@
 import dayjs from 'dayjs';
+import type { Language } from '../i18n';
 
-export const currencyFormatter = new Intl.NumberFormat('en-IN', {
-  style: 'currency',
-  currency: 'INR',
-  maximumFractionDigits: 0
-});
+const locales: Record<Language, string> = {
+  en: 'en-IN',
+  te: 'te-IN'
+};
 
-export const formatCurrency = (value: number) => currencyFormatter.format(value);
+export const formatCurrency = (value: number, language: Language = 'en') =>
+  new Intl.NumberFormat(locales[language], {
+    style: 'currency',
+    currency: 'INR',
+    maximumFractionDigits: 0
+  }).format(value);
 
-export const formatDate = (date: string) => dayjs(date).format('DD MMM YYYY');
+export const formatDate = (date: string, language: Language = 'en') =>
+  new Intl.DateTimeFormat(locales[language], {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric'
+  }).format(dayjs(date).toDate());
+
+export const formatShortDate = (date: string, language: Language = 'en') =>
+  new Intl.DateTimeFormat(locales[language], {
+    day: '2-digit',
+    month: 'short'
+  }).format(dayjs(date).toDate());
+
+export const formatMonth = (date: string, language: Language = 'en') =>
+  new Intl.DateTimeFormat(locales[language], {
+    month: 'short',
+    year: 'numeric'
+  }).format(dayjs(date).toDate());
 
 export const downloadJson = (data: unknown, filename: string) => {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });

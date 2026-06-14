@@ -12,12 +12,15 @@ import {
   MenuItem,
   TextField
 } from '@mui/material';
+import { translateDefaultCategory, type Language, type TFunction } from '../i18n';
 import type { Category, Expense, ExpenseFormValues } from '../types/expense';
 
 type Props = {
   open: boolean;
   categories: Category[];
   expense?: Expense | null;
+  language: Language;
+  t: TFunction;
   onClose: () => void;
   onSubmit: (values: ExpenseFormValues) => void;
 };
@@ -30,7 +33,7 @@ const defaultValues: ExpenseFormValues = {
   notes: ''
 };
 
-export const ExpenseForm = ({ open, categories, expense, onClose, onSubmit }: Props) => {
+export const ExpenseForm = ({ open, categories, expense, language, t, onClose, onSubmit }: Props) => {
   const {
     control,
     register,
@@ -60,7 +63,7 @@ export const ExpenseForm = ({ open, categories, expense, onClose, onSubmit }: Pr
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle>{expense ? 'Edit Expense' : 'Add Expense'}</DialogTitle>
+      <DialogTitle>{expense ? t('editExpense') : t('addExpense')}</DialogTitle>
       <form onSubmit={submit}>
         <DialogContent>
           <Grid container spacing={2}>
@@ -68,10 +71,10 @@ export const ExpenseForm = ({ open, categories, expense, onClose, onSubmit }: Pr
               <Controller
                 name="date"
                 control={control}
-                rules={{ required: 'Date is required' }}
+                rules={{ required: t('dateRequired') }}
                 render={({ field }) => (
                   <DatePicker
-                    label="Date"
+                    label={t('date')}
                     value={field.value ? dayjs(field.value) : null}
                     onChange={(value: Dayjs | null) => field.onChange(value?.format('YYYY-MM-DD') ?? '')}
                     slotProps={{
@@ -87,14 +90,14 @@ export const ExpenseForm = ({ open, categories, expense, onClose, onSubmit }: Pr
             </Grid>
             <Grid item xs={12} sm={6}>
               <TextField
-                label="Cost"
+                label={t('cost')}
                 type="number"
                 fullWidth
                 inputProps={{ min: 1, step: 1 }}
                 {...register('cost', {
-                  required: 'Cost is required',
+                  required: t('costRequired'),
                   valueAsNumber: true,
-                  validate: (value) => Number(value) > 0 || 'Cost must be a positive number'
+                  validate: (value) => Number(value) > 0 || t('costPositive')
                 })}
                 error={Boolean(errors.cost)}
                 helperText={errors.cost?.message}
@@ -102,38 +105,38 @@ export const ExpenseForm = ({ open, categories, expense, onClose, onSubmit }: Pr
             </Grid>
             <Grid item xs={12} sm={7}>
               <TextField
-                label="Item name"
+                label={t('itemName')}
                 fullWidth
-                {...register('itemName', { required: 'Item name is required' })}
+                {...register('itemName', { required: t('itemNameRequired') })}
                 error={Boolean(errors.itemName)}
                 helperText={errors.itemName?.message}
               />
             </Grid>
             <Grid item xs={12} sm={5}>
               <TextField
-                label="Category"
+                label={t('category')}
                 select
                 fullWidth
-                {...register('categoryId', { required: 'Category is required' })}
+                {...register('categoryId', { required: t('categoryRequired') })}
                 error={Boolean(errors.categoryId)}
                 helperText={errors.categoryId?.message}
               >
                 {categories.map((category) => (
                   <MenuItem key={category.id} value={category.id}>
-                    {category.name}
+                    {translateDefaultCategory(category.id, category.name, language)}
                   </MenuItem>
                 ))}
               </TextField>
             </Grid>
             <Grid item xs={12}>
-              <TextField label="Notes" fullWidth multiline minRows={3} {...register('notes')} />
+              <TextField label={t('notes')} fullWidth multiline minRows={3} {...register('notes')} />
             </Grid>
           </Grid>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3 }}>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{t('cancel')}</Button>
           <Button type="submit" variant="contained" disabled={isSubmitting}>
-            {expense ? 'Save Changes' : 'Add Expense'}
+            {expense ? t('saveChanges') : t('addExpense')}
           </Button>
         </DialogActions>
       </form>

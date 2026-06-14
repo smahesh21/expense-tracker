@@ -2,10 +2,15 @@ import { ChangeEvent, useRef } from 'react';
 import { Button, Stack, Typography } from '@mui/material';
 import DownloadIcon from '@mui/icons-material/Download';
 import FileUploadIcon from '@mui/icons-material/FileUpload';
+import type { TFunction } from '../i18n';
 import { useExpenseStore } from '../store/expenseStore';
 import { downloadJson } from '../utils/format';
 
-export const BackupPanel = () => {
+type Props = {
+  t: TFunction;
+};
+
+export const BackupPanel = ({ t }: Props) => {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const expenses = useExpenseStore((state) => state.expenses);
   const categories = useExpenseStore((state) => state.categories);
@@ -28,16 +33,16 @@ export const BackupPanel = () => {
 
   return (
     <Stack spacing={2}>
-      <Typography variant="h6">Backup</Typography>
+      <Typography variant="h6">{t('backup')}</Typography>
       <Typography variant="body2" color="text.secondary">
-        Export a portable JSON backup or restore one from another browser.
+        {t('backupDescription')}
       </Typography>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
         <Button variant="contained" startIcon={<DownloadIcon />} onClick={exportBackup}>
-          Download Backup
+          {t('downloadBackup')}
         </Button>
         <Button variant="outlined" startIcon={<FileUploadIcon />} onClick={() => inputRef.current?.click()}>
-          Import JSON
+          {t('importJson')}
         </Button>
       </Stack>
       <input ref={inputRef} type="file" accept="application/json" hidden onChange={importBackup} />

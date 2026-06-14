@@ -1,8 +1,10 @@
 import dayjs from 'dayjs';
+import { translateDefaultCategory, type Language } from '../i18n';
 import type { Category, Expense } from '../types/expense';
+import { formatMonth, formatShortDate } from './format';
 
-export const getCategoryName = (categoryId: string, categories: Category[]) =>
-  categories.find((category) => category.id === categoryId)?.name ?? 'Uncategorized';
+export const getCategoryName = (categoryId: string, categories: Category[], fallback = 'Uncategorized') =>
+  categories.find((category) => category.id === categoryId)?.name ?? fallback;
 
 export const getCategoryColor = (categoryId: string, categories: Category[]) =>
   categories.find((category) => category.id === categoryId)?.color ?? '#607d8b';
@@ -24,10 +26,10 @@ export const getDashboardStats = (expenses: Expense[]) => {
   return { total, monthly, weekly, highest };
 };
 
-export const categoryChartData = (expenses: Expense[], categories: Category[]) =>
+export const categoryChartData = (expenses: Expense[], categories: Category[], language: Language = 'en') =>
   categories
     .map((category) => ({
-      name: category.name,
+      name: translateDefaultCategory(category.id, category.name, language),
       value: expenses
         .filter((expense) => expense.categoryId === category.id)
         .reduce((sum, expense) => sum + expense.cost, 0),
@@ -35,24 +37,26 @@ export const categoryChartData = (expenses: Expense[], categories: Category[]) =
     }))
     .filter((item) => item.value > 0);
 
-export const monthlyChartData = (expenses: Expense[]) => {
-  const buckets = new Map<string, number>();
+export const monthlyChartData = (expenses: Expense[], language: Language = 'en') => {
+  const buckets = new Map<string, { amount: number; timestamp: number }>();
   expenses.forEach((expense) => {
-    const month = dayjs(expense.date).format('MMM YYYY');
-    buckets.set(month, (buckets.get(month) ?? 0) + expense.cost);
+    const key = dayjs(expense.date).format('YYYY-MM');
+    const bucket = buckets.get(key) ?? { amount: 0, timestamp: dayjs(expense.date).startOf('month').valueOf() };
+    buckets.set(key, { ...bucket, amount: bucket.amount + expense.cost });
   });
 
   return Array.from(buckets.entries())
-    .map(([month, amount]) => ({ month, amount, timestamp: dayjs(month, 'MMM YYYY').valueOf() }))
+    .map(([month, bucket]) => ({ month: formatMonth(`${month}-01`, language), amount: bucket.amount, timestamp: bucket.timestamp }))
     .sort((a, b) => a.timestamp - b.timestamp);
 };
 
-export const trendChartData = (expenses: Expense[]) => {
+export const trendChartData = (expenses: Expense[], language: Language = 'en') => {
   const buckets = new Map<string, number>();
   expenses.forEach((expense) => {
-    const date = dayjs(expense.date).format('DD MMM');
-    buckets.set(date, (buckets.get(date) ?? 0) + expense.cost);
+    buckets.set(expense.date, (buckets.get(expense.date) ?? 0) + expense.cost);
   });
 
-  return Array.from(buckets.entries()).map(([date, amount]) => ({ date, amount }));
+  return Array.from(buckets.entries())
+    .sort(([dateA], [dateB]) => dateA.localeCompare(dateB))
+    .map(([date, amount]) => ({ date: formatShortDate(date, language), amount }));
 };

@@ -6,6 +6,7 @@ import { ExpenseForm } from '../components/ExpenseForm';
 import { ExpenseTable } from '../components/ExpenseTable';
 import { FiltersBar } from '../components/FiltersBar';
 import { useFilteredExpenses } from '../hooks/useFilteredExpenses';
+import type { Language, TFunction } from '../i18n';
 
 type Props = {
   expenses: Expense[];
@@ -13,6 +14,8 @@ type Props = {
   onAdd: (expense: Omit<Expense, 'id' | 'createdAt' | 'updatedAt'>) => void;
   onUpdate: (id: string, expense: Omit<Expense, 'id' | 'createdAt' | 'updatedAt'>) => void;
   onDelete: (id: string) => void;
+  language: Language;
+  t: TFunction;
 };
 
 const defaultFilters: ExpenseFilters = {
@@ -24,7 +27,7 @@ const defaultFilters: ExpenseFilters = {
   sortDirection: 'desc'
 };
 
-export const ExpensesPage = ({ expenses, categories, onAdd, onUpdate, onDelete }: Props) => {
+export const ExpensesPage = ({ expenses, categories, onAdd, onUpdate, onDelete, language, t }: Props) => {
   const [filters, setFilters] = useState(defaultFilters);
   const [formOpen, setFormOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
@@ -35,8 +38,8 @@ export const ExpensesPage = ({ expenses, categories, onAdd, onUpdate, onDelete }
     <Stack spacing={3}>
       <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" gap={2}>
         <Box>
-          <Typography variant="h4">Expenses</Typography>
-          <Typography color="text.secondary">Add, filter, sort, edit, and delete project or personal expenses.</Typography>
+          <Typography variant="h4">{t('expenses')}</Typography>
+          <Typography color="text.secondary">{t('expensesSubtitle')}</Typography>
         </Box>
         <Button
           variant="contained"
@@ -46,17 +49,19 @@ export const ExpensesPage = ({ expenses, categories, onAdd, onUpdate, onDelete }
             setFormOpen(true);
           }}
         >
-          Add Expense
+          {t('addExpense')}
         </Button>
       </Stack>
       <Card>
         <CardContent>
-          <FiltersBar filters={filters} categories={categories} onChange={setFilters} />
+          <FiltersBar filters={filters} categories={categories} onChange={setFilters} language={language} t={t} />
         </CardContent>
       </Card>
       <ExpenseTable
         expenses={filteredExpenses}
         categories={categories}
+        language={language}
+        t={t}
         onEdit={(expense) => {
           setEditingExpense(expense);
           setFormOpen(true);
@@ -67,6 +72,8 @@ export const ExpensesPage = ({ expenses, categories, onAdd, onUpdate, onDelete }
         open={formOpen}
         categories={categories}
         expense={editingExpense}
+        t={t}
+        language={language}
         onClose={() => setFormOpen(false)}
         onSubmit={(values) => {
           if (editingExpense) onUpdate(editingExpense.id, values);
@@ -74,14 +81,14 @@ export const ExpensesPage = ({ expenses, categories, onAdd, onUpdate, onDelete }
         }}
       />
       <Dialog open={Boolean(deleteTarget)} onClose={() => setDeleteTarget(null)}>
-        <DialogTitle>Delete expense?</DialogTitle>
+        <DialogTitle>{t('deleteExpenseQuestion')}</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            This will permanently remove {deleteTarget?.itemName}. Export a backup first if you need to preserve it.
+            {t('deleteExpenseMessage', { name: deleteTarget?.itemName ?? '' })}
           </DialogContentText>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3 }}>
-          <Button onClick={() => setDeleteTarget(null)}>Cancel</Button>
+          <Button onClick={() => setDeleteTarget(null)}>{t('cancel')}</Button>
           <Button
             color="error"
             variant="contained"
@@ -90,7 +97,7 @@ export const ExpensesPage = ({ expenses, categories, onAdd, onUpdate, onDelete }
               setDeleteTarget(null);
             }}
           >
-            Delete
+            {t('delete')}
           </Button>
         </DialogActions>
       </Dialog>
